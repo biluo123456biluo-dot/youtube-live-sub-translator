@@ -1,0 +1,448 @@
+/* ============================================================================
+   1. 视频内下部透明电影字幕（默认模式 · 无外框 · 自动避让进度条）
+   ============================================================================ */
+#ylst-overlay {
+  --ylst-font-size: 24px;
+  position: absolute;
+  left: 50%;
+  bottom: 18px;
+  transform: translateX(-50%);
+  width: 88%;
+  max-width: 980px;
+  z-index: 59;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+  text-align: center;
+  font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", "Segoe UI", system-ui, sans-serif;
+  transition: bottom 0.18s ease, opacity 0.15s ease;
+  user-select: none;
+}
+
+#ylst-overlay.ylst-hidden {
+  display: none !important;
+}
+
+/* 鼠标悬停显示 YouTube 底部进度条时自动上移，永不与进度条重叠 */
+#ylst-overlay.ylst-controls-visible {
+  bottom: 66px;
+}
+
+.ytp-fullscreen #ylst-overlay {
+  bottom: 24px;
+  max-width: 1280px;
+}
+
+.ytp-fullscreen #ylst-overlay.ylst-controls-visible {
+  bottom: 86px;
+}
+
+.ylst-ov-cue {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  max-width: 100%;
+  padding: 4px 14px;
+  border-radius: 6px;
+  background: rgba(8, 10, 14, 0.48);
+  backdrop-filter: blur(2px);
+  transition: opacity 0.12s ease;
+}
+
+/* 纯描边全透明风格：连半透底色都去掉，完全零遮挡感 */
+#ylst-overlay.ylst-style-outline .ylst-ov-cue {
+  background: transparent;
+  backdrop-filter: none;
+  padding: 2px 6px;
+}
+
+.ylst-ov-cue.ylst-ov-partial .ylst-ov-zh {
+  color: #e2e8f0;
+  font-style: italic;
+}
+
+.ylst-ov-zh {
+  font-size: var(--ylst-font-size);
+  font-weight: 700;
+  line-height: 1.32;
+  color: #ffffff;
+  letter-spacing: 0.015em;
+  text-wrap: balance;
+  word-break: break-word;
+  text-shadow:
+    0 2px 6px rgba(0, 0, 0, 0.96),
+    0 0 3px rgba(0, 0, 0, 0.95),
+    -1.2px -1.2px 0 rgba(0, 0, 0, 0.88),
+    1.2px -1.2px 0 rgba(0, 0, 0, 0.88),
+    -1.2px 1.2px 0 rgba(0, 0, 0, 0.88),
+    1.2px 1.2px 0 rgba(0, 0, 0, 0.88);
+}
+
+.ylst-ov-src {
+  font-size: max(13px, calc(var(--ylst-font-size) * 0.62));
+  font-weight: 500;
+  line-height: 1.3;
+  color: #e2e8f0;
+  text-wrap: balance;
+  word-break: break-word;
+  text-shadow:
+    0 1px 4px rgba(0, 0, 0, 0.96),
+    -1px -1px 0 rgba(0, 0, 0, 0.85),
+    1px -1px 0 rgba(0, 0, 0, 0.85),
+    -1px 1px 0 rgba(0, 0, 0, 0.85),
+    1px 1px 0 rgba(0, 0, 0, 0.85);
+}
+
+/* ============================================================================
+   2. 视频右上角极简悬浮状态胶囊（空闲时极低透明，悬停展开快捷按钮）
+   ============================================================================ */
+#ylst-mini-pill {
+  position: absolute;
+  top: 12px;
+  right: 14px;
+  z-index: 62;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(12, 15, 22, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(6px);
+  color: #e2e8f0;
+  font-family: "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  font-size: 11.5px;
+  line-height: 1.3;
+  opacity: 0.28;
+  transition: opacity 0.2s ease, background 0.2s ease;
+  pointer-events: auto;
+  user-select: none;
+}
+
+#ylst-mini-pill.ylst-hidden {
+  display: none !important;
+}
+
+#ylst-mini-pill:hover,
+#ylst-mini-pill.ylst-pill-prominent {
+  opacity: 0.96;
+  background: rgba(12, 15, 22, 0.9);
+}
+
+.ylst-mini-tools {
+  display: none;
+  align-items: center;
+  gap: 4px;
+  margin-left: 4px;
+  padding-left: 6px;
+  border-left: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+#ylst-mini-pill:hover .ylst-mini-tools {
+  display: inline-flex;
+}
+
+.ylst-mini-btn {
+  appearance: none;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.08);
+  color: #f1f5f9;
+  font-size: 11px;
+  font-family: inherit;
+  padding: 2px 7px;
+  border-radius: 999px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.ylst-mini-btn:hover {
+  background: rgba(56, 189, 248, 0.26);
+  border-color: rgba(56, 189, 248, 0.5);
+  color: #ffffff;
+}
+
+.ylst-mini-btn.ylst-mini-stop:hover {
+  background: rgba(239, 68, 68, 0.28);
+  border-color: rgba(239, 68, 68, 0.55);
+}
+
+/* ============================================================================
+   3. 可选外置字幕栏样式（below / sidebar / fullscreen-shrink）
+   ============================================================================ */
+#ylst-root {
+  --ylst-border: rgba(255, 255, 255, 0.11);
+  --ylst-text-zh: #f8fafc;
+  --ylst-text-partial: #cbd5e1;
+  --ylst-text-src: #94a3b8;
+  --ylst-accent: #10b981;
+  --ylst-accent-blue: #38bdf8;
+  --ylst-warn: #f59e0b;
+  --ylst-err: #f87171;
+  --ylst-font-size: 20px;
+
+  box-sizing: border-box;
+  width: 100%;
+  margin: 10px 0 6px 0;
+  padding: 10px 16px 12px 16px;
+  border-radius: 12px;
+  background: linear-gradient(180deg, #13161d 0%, #0e1016 100%);
+  border: 1px solid var(--ylst-border);
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.35);
+  color: var(--ylst-text-zh);
+  font-family: "PingFang SC", "Microsoft YaHei", "Segoe UI", system-ui, sans-serif;
+  line-height: 1.45;
+  position: relative;
+  z-index: 100;
+  user-select: text;
+}
+
+#ylst-root * {
+  box-sizing: border-box;
+}
+
+#ylst-root.ylst-hidden {
+  display: none !important;
+}
+
+#ylst-root.ylst-theater {
+  margin: 0;
+  border-radius: 0;
+  border-left: none;
+  border-right: none;
+  padding: 10px 28px 12px 28px;
+  background: #0b0d12;
+}
+
+#ylst-root.ylst-sidebar {
+  margin: 0 0 14px 0;
+  padding: 12px 14px;
+  border-radius: 12px;
+}
+
+#ylst-root.ylst-fullscreen {
+  position: fixed !important;
+  left: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  width: 100vw !important;
+  margin: 0 !important;
+  border-radius: 0 !important;
+  border: none !important;
+  border-top: 1px solid rgba(255, 255, 255, 0.14) !important;
+  padding: 8px 32px 10px 32px !important;
+  background: #08090c !important;
+  z-index: 2147483640 !important;
+}
+
+.ylst-fs-shrink .html5-video-container {
+  position: relative !important;
+  width: 100% !important;
+  height: calc(100vh - var(--ylst-fs-height, 98px)) !important;
+  top: 0 !important;
+  left: 0 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  background: #000 !important;
+  overflow: hidden !important;
+}
+
+.ylst-fs-shrink .html5-video-container > video.html5-main-video {
+  position: relative !important;
+  width: 100% !important;
+  height: 100% !important;
+  left: 0 !important;
+  top: 0 !important;
+  object-fit: contain !important;
+}
+
+.ylst-fs-shrink .ytp-chrome-bottom,
+.ylst-fs-shrink .ytp-gradient-bottom {
+  bottom: var(--ylst-fs-height, 98px) !important;
+}
+
+.ylst-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+  font-size: 12px;
+}
+
+.ylst-status-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.ylst-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #64748b;
+  flex-shrink: 0;
+}
+
+.ylst-dot[data-state="completed"],
+.ylst-dot[data-state="listening"] {
+  background: #10b981;
+  box-shadow: 0 0 8px rgba(16, 185, 129, 0.75);
+}
+
+.ylst-dot[data-state="caching"],
+.ylst-dot[data-state="resolving"],
+.ylst-dot[data-state="connecting"],
+.ylst-dot[data-state="loading_model"],
+.ylst-dot[data-state="starting"] {
+  background: #38bdf8;
+}
+
+.ylst-dot[data-state="paused"] {
+  background: #f59e0b;
+}
+
+.ylst-dot[data-state="error"] {
+  background: #f87171;
+}
+
+.ylst-status-text {
+  color: #cbd5e1;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 300px;
+}
+
+.ylst-actions {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+
+.ylst-btn {
+  appearance: none;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.05);
+  color: #e2e8f0;
+  font-size: 11.5px;
+  font-family: inherit;
+  padding: 3px 9px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.ylst-btn:hover {
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+}
+
+.ylst-btn.ylst-btn-primary {
+  background: rgba(16, 185, 129, 0.18);
+  border-color: rgba(16, 185, 129, 0.45);
+  color: #6ee7b7;
+  font-weight: 600;
+}
+
+.ylst-btn.ylst-btn-danger {
+  background: rgba(239, 68, 68, 0.16);
+  border-color: rgba(239, 68, 68, 0.4);
+  color: #fca5a5;
+}
+
+.ylst-btn.ylst-btn-active {
+  background: rgba(56, 189, 248, 0.18);
+  border-color: rgba(56, 189, 248, 0.45);
+  color: #7dd3fc;
+}
+
+.ylst-stage {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-height: 54px;
+  justify-content: center;
+}
+
+.ylst-placeholder {
+  font-size: 13.5px;
+  color: #94a3b8;
+}
+
+.ylst-line {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.ylst-line.ylst-line-partial .ylst-zh {
+  color: var(--ylst-text-partial);
+  font-style: italic;
+}
+
+.ylst-zh {
+  font-size: var(--ylst-font-size);
+  font-weight: 600;
+  color: var(--ylst-text-zh);
+}
+
+.ylst-src {
+  font-size: max(12px, calc(var(--ylst-font-size) * 0.66));
+  color: var(--ylst-text-src);
+}
+
+.ylst-warning {
+  margin-top: 4px;
+  font-size: 11.5px;
+  color: #fbbf24;
+}
+
+.ylst-sidebar-history {
+  display: none;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  max-height: 300px;
+  overflow-y: auto;
+  flex-direction: column;
+  gap: 8px;
+}
+
+#ylst-root.ylst-sidebar .ylst-sidebar-history {
+  display: flex;
+}
+
+.ylst-hist-item {
+  padding: 6px 8px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.ylst-hist-meta {
+  font-size: 10.5px;
+  color: #64748b;
+  margin-bottom: 2px;
+}
+
+.ylst-hist-zh {
+  font-size: 13.5px;
+  color: #f1f5f9;
+  font-weight: 500;
+}
+
+.ylst-hist-src {
+  font-size: 11.5px;
+  color: #94a3b8;
+  margin-top: 2px;
+}

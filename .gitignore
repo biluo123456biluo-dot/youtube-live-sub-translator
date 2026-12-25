@@ -1,0 +1,23 @@
+# Python / uv virtual environments & caches
+server/.venv/
+.venv/
+**/__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+
+# Runtime subtitle caches & local secrets
+server/cache/
+*.log
+*.tmp
+.env
+.env.*
+cookies.txt
+youtube_cookies.txt
+
+# OS & editor artifacts
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/

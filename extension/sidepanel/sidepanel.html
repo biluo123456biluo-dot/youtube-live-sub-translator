@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>实时双语字幕记录</title>
+  <link rel="stylesheet" href="sidepanel.css" />
+</head>
+<body>
+  <div class="sp-app">
+    <header class="sp-header">
+      <div class="sp-title-row">
+        <h1>实时双语字幕流</h1>
+        <span id="sp-status" class="sp-badge">未启动</span>
+      </div>
+      <div class="sp-controls">
+        <input id="sp-search" type="search" placeholder="搜索中文或原文字幕..." />
+        <button id="btn-export-srt" class="sp-btn" type="button" title="导出标准 SRT 字幕文件">导出 SRT</button>
+        <button id="btn-export-txt" class="sp-btn" type="button" title="导出双语文本">导出 TXT</button>
+        <button id="btn-clear" class="sp-btn sp-btn-danger" type="button">清空</button>
+      </div>
+      <label class="sp-autoscroll">
+        <input id="sp-autoscroll" type="checkbox" checked />
+        <span>自动滚动至最新字幕（点击任意条目可复制）</span>
+      </label>
+    </header>
+
+    <main id="sp-list" class="sp-list"></main>
+
+    <div id="sp-live-box" class="sp-live-box" hidden>
+      <div class="sp-live-tag">实时听译中...</div>
+      <div id="sp-live-zh" class="sp-live-zh"></div>
+      <div id="sp-live-src" class="sp-live-src"></div>
+    </div>
+  </div>
+
+  <script src="sidepanel.js"></script>
+</body>
+</html>

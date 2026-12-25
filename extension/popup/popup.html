@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>YouTube 零延迟听译字幕</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <div class="title-wrap">
+        <h1>YouTube 零延迟听译字幕</h1>
+        <span class="subtitle">音频超前缓存同步 · 视频内下部透明字幕</span>
+      </div>
+      <span id="server-pill" class="pill pill-checking">检测后端...</span>
+    </header>
+
+    <section class="hero-card">
+      <div class="status-row">
+        <span id="status-dot" class="dot"></span>
+        <span id="status-text" class="status-text">未启动</span>
+      </div>
+      <div class="hero-actions">
+        <button id="btn-toggle" class="btn btn-primary" type="button">立即提前缓存字幕</button>
+        <button id="btn-sidepanel" class="btn btn-secondary" type="button">字幕记录</button>
+      </div>
+      <div id="error-box" class="error-box" hidden></div>
+    </section>
+
+    <section class="card">
+      <div class="section-title">同步模式与识别配置</div>
+
+      <label class="field">
+        <span>字幕生成模式</span>
+        <select id="work-mode">
+          <option value="precache">提前缓存 · 零延迟时间轴同步（点播视频推荐）</option>
+          <option value="live">实时听译 · 边播边翻（直播流专用）</option>
+        </select>
+      </label>
+
+      <div class="toggles">
+        <label class="check-row">
+          <input id="auto-precache" type="checkbox" checked />
+          <span>打开 YouTube 视频时自动提前缓存字幕</span>
+        </label>
+      </div>
+
+      <div class="grid-2">
+        <label class="field">
+          <span>视频原语言</span>
+          <select id="source-lang">
+            <option value="auto">自动检测 (日/英)</option>
+            <option value="ja">日语 (Japanese)</option>
+            <option value="en">英语 (English)</option>
+          </select>
+        </label>
+
+        <label class="field">
+          <span>Whisper 本地模型</span>
+          <select id="model-size">
+            <option value="small">small（快且准·推荐）</option>
+            <option value="medium">medium（更高精度）</option>
+            <option value="large-v3-turbo">large-v3-turbo（高精）</option>
+            <option value="tiny">tiny（极速）</option>
+            <option value="base">base（均衡）</option>
+          </select>
+        </label>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="section-title">视频内字幕样式与位置</div>
+
+      <div class="grid-2">
+        <label class="field">
+          <span>字幕显示位置</span>
+          <select id="layout-mode">
+            <option value="overlay">视频内下部（默认）</option>
+            <option value="below">视频下方独立栏</option>
+            <option value="sidebar">右侧栏字幕流</option>
+            <option value="hidden">隐藏页内字幕</option>
+          </select>
+        </label>
+
+        <label class="field">
+          <span>视频内背景风格</span>
+          <select id="overlay-style">
+            <option value="pill">轻柔半透黑底（推荐）</option>
+            <option value="outline">纯描边全透明</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="toggles">
+        <label class="check-row">
+          <input id="show-original" type="checkbox" checked />
+          <span>双语显示（中文译文 + 日/英原文）</span>
+        </label>
+      </div>
+
+      <div class="grid-2">
+        <label class="field">
+          <span>中文字号：<strong id="font-size-val">24px</strong></span>
+          <input id="font-size" type="range" min="16" max="36" step="1" value="24" />
+        </label>
+
+        <label class="field">
+          <span>时间轴微调：<strong id="sync-offset-val">0.0s</strong></span>
+          <input id="sync-offset" type="range" min="-2" max="2" step="0.1" value="0" />
+        </label>
+      </div>
+    </section>
+
+    <details class="card advanced" id="advanced-panel">
+      <summary class="section-title">翻译引擎与后端设置</summary>
+
+      <div class="advanced-body">
+        <label class="field">
+          <span>翻译引擎</span>
+          <select id="translator-engine">
+            <option value="google_free">Google 免费翻译（免 Key · 推荐）</option>
+            <option value="openai_compatible">OpenAI 兼容大模型（上下文精译）</option>
+            <option value="none">仅识别日/英原文（不翻译）</option>
+          </select>
+        </label>
+
+        <div id="llm-fields" class="llm-box" hidden>
+          <div class="preset-row">
+            <span>快捷预设：</span>
+            <button type="button" class="chip" data-preset="deepseek">DeepSeek</button>
+            <button type="button" class="chip" data-preset="openai">OpenAI</button>
+            <button type="button" class="chip" data-preset="ollama">本地 Ollama</button>
+            <button type="button" class="chip" data-preset="qwen">通义千问</button>
+          </div>
+
+          <label class="field">
+            <span>API Base URL</span>
+            <input id="api-base-url" type="text" placeholder="https://api.deepseek.com/v1" />
+          </label>
+          <label class="field">
+            <span>API Key（本地 Ollama 可留空）</span>
+            <input id="api-key" type="password" placeholder="sk-..." />
+          </label>
+          <label class="field">
+            <span>模型名称</span>
+            <input id="api-model" type="text" placeholder="deepseek-chat" />
+          </label>
+        </div>
+
+        <label class="field">
+          <span>翻译/拉流代理地址（留空自动读取系统代理）</span>
+          <input id="proxy-url" type="text" placeholder="例如 http://127.0.0.1:7890" />
+        </label>
+
+        <label class="field">
+          <span>本地服务 WebSocket 地址</span>
+          <input id="server-url" type="text" value="ws://127.0.0.1:8765/ws" />
+        </label>
+
+        <div class="save-row">
+          <button id="btn-save-advanced" class="btn btn-secondary" type="button">保存并应用</button>
+          <button id="btn-check-server" class="btn btn-ghost" type="button">重新检测</button>
+          <span id="save-toast" class="save-toast"></span>
+        </div>
+      </div>
+    </details>
+
+    <footer class="footer">
+      <span>快捷键：<code>Alt+T</code> 启停 · 鼠标悬停视频右上角胶囊可微调字号与时间轴</span>
+    </footer>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
